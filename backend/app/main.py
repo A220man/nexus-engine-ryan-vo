@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.database import init_db
+from app.services.executor_service import install_parent_death_guard
 from app.api.endpoints import router as api_router
 
 
@@ -10,6 +11,8 @@ from app.api.endpoints import router as api_router
 async def lifespan(app: FastAPI):
     # Initialize SQLite schema and tables on startup
     init_db()
+    # Install parent-death guard and stdin EOF handler for subprocess reaping
+    install_parent_death_guard()
     yield
 
 
