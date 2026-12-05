@@ -26,6 +26,20 @@ def test_chunk_bounding_oversized_payload():
         assert len(chunk.encode("utf-8")) <= 2048
 
 
+def test_chunk_bounding_multibyte_oversized_line():
+    # Regression: oversized single line with multibyte UTF-8 must still be
+    # chunked so every chunk stays within the byte cap. Character-based
+    # slicing previously produced chunks exceeding max_chunk_size bytes.
+    multibyte = "\u00e9" * 3000  # 3 bytes each -> 9000 bytes, single line
+    content = multibyte + "\n"
+    chunks = split_into_bounded_chunks(content, max_chunk_size=2000)
+    assert len(chunks) >= 4
+    for chunk in chunks:
+        assert len(chunk.encode("utf-8")) <= 2000
+    # No data loss: reassembled chunks reproduce the original payload
+    assert "".join(chunks) == content
+
+
 def test_preview_summary_formatting():
     lines = [f"output record line {i}" for i in range(100)]
     content = "\n".join(lines)

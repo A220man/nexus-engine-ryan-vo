@@ -4,7 +4,7 @@ Each round completes one feature or repair. Future items are planned, not implem
 
 ## Current round
 
-bounded-executor
+chunk-byte-cap-utf8
 
 ## Roadmap
 
@@ -60,4 +60,17 @@ Acceptance:
 Implementation: `backend/app/services/executor_service.py`
 
 Tests: `backend/tests/test_executor.py`
+
+### chunk-byte-cap-utf8 — UTF-8 Safe Byte-Bounded Chunk Slicing
+
+Status: done
+
+Acceptance:
+- Oversized single-line payloads are sliced on UTF-8 byte boundaries so every chunk stays strictly within max_chunk_size bytes
+- Multibyte text no longer produces chunks exceeding the byte cap (hard chunk-size invariant preserved)
+- Reassembled chunks reproduce the original payload with no data loss
+
+Implementation: `backend/app/services/sandbox_service.py`
+
+Tests: `backend/tests/test_sandbox.py`
 
