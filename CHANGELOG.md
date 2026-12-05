@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.12.0 — work-in-progress checkpoint
+
+### Changes in this round
+- Fixed `split_into_bounded_chunks` oversized-single-line path to slice on UTF-8 byte boundaries; multibyte text no longer yields chunks exceeding `MAX_CHUNK_SIZE_BYTES`
+- Added regression test `test_chunk_bounding_multibyte_oversized_line` (byte cap + lossless reassembly)
+- All 40 backend tests pass
+
 ## 1.11.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

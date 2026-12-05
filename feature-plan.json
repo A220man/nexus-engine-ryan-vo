@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "current_feature": "bounded-executor",
+  "current_feature": "chunk-byte-cap-utf8",
   "features": [
     {
       "id": "context-sandboxing-engine",
@@ -69,6 +69,22 @@
       ],
       "tests": [
         "backend/tests/test_executor.py"
+      ]
+    },
+    {
+      "id": "chunk-byte-cap-utf8",
+      "title": "UTF-8 Safe Byte-Bounded Chunk Slicing",
+      "status": "done",
+      "acceptance": [
+        "Oversized single-line payloads are sliced on UTF-8 byte boundaries so every chunk stays strictly within max_chunk_size bytes",
+        "Multibyte text no longer produces chunks exceeding the byte cap (hard chunk-size invariant preserved)",
+        "Reassembled chunks reproduce the original payload with no data loss"
+      ],
+      "implementation": [
+        "backend/app/services/sandbox_service.py"
+      ],
+      "tests": [
+        "backend/tests/test_sandbox.py"
       ]
     }
   ]

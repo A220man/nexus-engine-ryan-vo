@@ -35,12 +35,15 @@ def split_into_bounded_chunks(text: str, max_chunk_size: int = 65536) -> List[st
                 chunks.append("".join(current_chunk))
                 current_chunk = []
                 current_size = 0
-            # Slice large single line into chunks
-            line_str = line
-            while line_str:
-                chunk_slice = line_str[:max_chunk_size // 2]
-                chunks.append(chunk_slice)
-                line_str = line_str[max_chunk_size // 2:]
+            # Slice oversized single line on UTF-8 byte boundaries so every
+            # emitted chunk stays strictly within max_chunk_size bytes. Slicing
+            # by characters (the previous behaviour) could exceed the byte cap
+            # for multibyte text, violating the hard chunk-size invariant.
+            encoded = line.encode("utf-8")
+            step = max_chunk_size
+            for start in range(0, len(encoded), step):
+                piece = encoded[start:start + step]
+                chunks.append(piece.decode("utf-8", errors="ignore"))
             continue
 
         if current_size + line_bytes > max_chunk_size and current_chunk:
