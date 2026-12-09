@@ -130,3 +130,28 @@ def test_sandbox_search_regex(temp_db: str):
     )
     assert search_res.total_matches == 2
     assert len(search_res.results) == 2
+
+
+def test_chunk_bounding_single_oversized_multibyte_line():
+    # Edge case: single oversized multibyte line at exact byte boundary
+    # 2500 multibyte chars * 3 bytes = 7500 bytes, with max_chunk_size=2000
+    # Should produce 4 chunks: 2000, 2000, 2000, 500 (but since 3*500=1500, actually 5 chunks)
+    multibyte = "\U0001f600" * 2500  # 4 bytes each -> 10000 bytes, single line
+    content = multibyte
+    chunks = split_into_bounded_chunks(content, max_chunk_size=2000)
+    assert len(chunks) >= 3
+    for chunk in chunks:
+        assert len(chunk.encode("utf-8")) <= 2000
+    # No data loss: reassembled chunks reproduce the original payload
+    assert "".join(chunks) == content
+
+
+def test_chunk_bounding_mixed_line_sizes():
+    # Test with lines of varying sizes that cross the chunk boundary
+    content = "short\n" + "A" * 2500 + "\n" + "\u00e9" * 1000 + "\n" + "medium"
+    chunks = split_into_bounded_chunks(content, max_chunk_size=2000)
+    assert len(chunks) >= 3
+    for chunk in chunks:
+        assert len(chunk.encode("utf-8")) <= 2000
+    # No data loss
+    assert "".join(chunks) == content
