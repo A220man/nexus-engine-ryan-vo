@@ -155,3 +155,28 @@ def test_chunk_bounding_mixed_line_sizes():
         assert len(chunk.encode("utf-8")) <= 2000
     # No data loss
     assert "".join(chunks) == content
+
+def test_chunk_bounding_byte_aligned_multibyte():
+    # Test multibyte text where each character is exactly 2 bytes (like é)
+    # With max_chunk_size=2000, should produce chunks that are exactly 2000 bytes
+    # or less, with no data loss on reassembly
+    multibyte = "é" * 2000  # 2 bytes each = 4000 bytes total
+    chunks = split_into_bounded_chunks(multibyte, max_chunk_size=2000)
+    assert len(chunks) == 2
+    for chunk in chunks:
+        assert len(chunk.encode("utf-8")) <= 2000
+    # No data loss
+    assert "".join(chunks) == multibyte
+
+
+def test_chunk_bounding_precise_byte_boundary():
+    # Test with precisely aligned byte boundaries
+    # 3000 chars * 2 bytes = 6000 bytes, with max_chunk_size=2000
+    # Should produce exactly 3 chunks of 2000 bytes each
+    multibyte = "é" * 3000  # 2 bytes each = 6000 bytes
+    chunks = split_into_bounded_chunks(multibyte, max_chunk_size=2000)
+    assert len(chunks) == 3
+    for chunk in chunks:
+        assert len(chunk.encode("utf-8")) <= 2000
+    # No data loss
+    assert "".join(chunks) == multibyte
