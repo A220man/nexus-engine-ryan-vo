@@ -21,6 +21,8 @@ def split_into_bounded_chunks(text: str, max_chunk_size: int = 65536) -> List[st
     """
     if not text:
         return [""]
+    if max_chunk_size <= 0:
+        return [text]
 
     chunks: List[str] = []
     lines = text.splitlines(keepends=True)
