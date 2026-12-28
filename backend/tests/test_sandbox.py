@@ -180,3 +180,11 @@ def test_chunk_bounding_precise_byte_boundary():
         assert len(chunk.encode("utf-8")) <= 2000
     # No data loss
     assert "".join(chunks) == multibyte
+def test_chunk_bounding_invalid_max_size():
+    # Test that max_chunk_size <= 0 is handled gracefully
+    # Previously this would crash with ValueError: range() arg 3 must not be zero
+    result = split_into_bounded_chunks("test content", max_chunk_size=0)
+    assert result == ["test content"]
+    
+    result = split_into_bounded_chunks("test content", max_chunk_size=-5)
+    assert result == ["test content"]
